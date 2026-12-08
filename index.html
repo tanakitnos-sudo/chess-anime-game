@@ -373,12 +373,12 @@ const CH={
   ult:'ตาถัดไปของฝ่ายตรงข้าม คุณเป็นผู้เลือกว่าเขาจะเดินอะไร (เลือกได้เฉพาะตาเดินที่ถูกกติกา)',
   passive:'Pawn ฝ่ายเราที่อยู่หน้า Johan 1 ช่องคือ “Counter” 🛡 — ภายใน 3 รอบหลังเปิด ULT ถ้าถูกกิน ผู้กินจะถูกกำจัดไปด้วย (ยกเว้น King)'},
  goku:{name:'Goku',base:'r',color:'#38bdf8',ultName:'Super Saiyan: Kamehameha',
-  move:'เดินแบบ Rook (ยิงลำแสงสีฟ้าตอนโจมตี)',ultShort:'ลำแสงทะลุ 2 ตัวในแนวหน้า',
-  ult:'แปลงร่าง Super Saiyan ผมทอง แล้วยิงคาเมฮาเมฮาเป็นแนวตรงไปด้านหน้า ทะลุโดนได้ 2 ตัว (หยุดเมื่อชนหมากเราหรือ King)',
+  move:'เดินแบบ Rook (ยิงลำแสงสีฟ้าตอนโจมตี)',ultShort:'ลำแสงทะลุได้สูงสุด 2 ตัว (ใช้ได้เมื่อมีเป้าหมายอย่างน้อย 1 ตัว)',
+  ult:'แปลงร่าง Super Saiyan ผมทอง แล้วยิงคาเมฮาเมฮาเป็นแนวตรงไปด้านหน้า ทะลุโดนได้สูงสุด 2 ตัว โดยใช้ได้แม้มีศัตรูเพียง 1 ตัว (หยุดเมื่อชนหมากเราหรือ King)',
   passive:'Ultra Instinct ✦: ครั้งแรกที่ถูกกิน จะหลบไปช่องว่างด้านข้าง (ซ้าย/ขวา) แทน (1 ครั้งต่อเกม)'},
  light:{name:'Light Yagami',base:'p',color:'#b91c1c',ultName:'Death Note',
-  move:'เดินแบบ Pawn',ultShort:'เขียนชื่อ — ตายใน 3 เทิร์น',
-  ult:'เขียนชื่อหมากศัตรู 1 ตัวลงสมุด หลังฝ่ายตรงข้ามเดินครบ 3 เทิร์น เป้าหมายจะหัวใจวายและถูกนำออก (ยกเว้น King และตัวละครที่กำลังเปิด ULT)',
+  move:'เดินแบบ Pawn',ultShort:'เขียนชื่อ — ตายใน 5 เทิร์น',
+  ult:'เขียนชื่อหมากศัตรู 1 ตัวลงสมุด หลังฝ่ายตรงข้ามเดินครบ 5 เทิร์น เป้าหมายจะหัวใจวายและถูกนำออก (ยกเว้น King และตัวละครที่กำลังเปิด ULT)',
   passive:'ชื่อที่เขียนแล้วลบไม่ได้ — แม้ Light จะถูกกินไปก่อน เป้าหมายก็ยังตาย'},
  jinwoo:{name:'Sung Jin-Woo',base:'b',color:'#8b5cf6',ultName:'Shadow Monarch: ARISE',
   move:'เดินแบบ Bishop (พุ่งฟันด้วยดาบ)',ultShort:'เดินแบบ Queen + ปลุกทหารเงา',
@@ -625,7 +625,7 @@ function applyMove(s,m,ev){
    case 'goku':{p.ult=true;const{hits,end}=gokuHits(s,m.from,me);const ids=[];
     for(const j of hits){const q=B[j];ids.push({id:q.id,at:j});gain(s,me,q);B[j]=null;}
     emit({t:'beam',id:p.id,from:m.from,end,hits:ids});break;}
-   case 'light':{p.ult=true;const q=B[m.to];s.notes.push({target:q.id,kill:s.ply+6,by:me,light:p.id});emit({t:'note',id:p.id,target:q.id,at:m.to});break;}
+   case 'light':{p.ult=true;const q=B[m.to];s.notes.push({target:q.id,kill:s.ply+10,by:me,light:p.id});emit({t:'note',id:p.id,target:q.id,at:m.to});break;}
   }
  }
  s.ep=newEp;s.last={from:m.from,to:m.to};s.ply++;s.turn=op;endOfTurn(s,emit);
@@ -1021,7 +1021,7 @@ async function play(ev,snap,tok){
     ftext(e.from,'KAMEHAMEHA!','#38bdf8');await D(600);break;
    case 'note':{const f=findPiece(e.id);spawn('redeyes',{},1100,'<i></i><i></i>');
     if(f)fxAt('dnote',f.i,1250,'<b>DEATH</b><b>NOTE</b>');sfx('ult');await D(750);
-    fxAt('xmark',e.at,520,'✖');refreshLook(e.target);logLine('📓 ชื่อถูกเขียนลง Death Note — ตายใน 3 เทิร์น','sys');await D(380);break;}
+    fxAt('xmark',e.at,520,'✖');refreshLook(e.target);logLine('📓 ชื่อถูกเขียนลง Death Note — ตายใน 5 เทิร์น','sys');await D(380);break;}
    case 'note_kill':fxAt('heart',e.at,820,'♥');capturedAdd(snap,e.id);sfx('lose');killEl(el,e.id,'die-heart',980);logLine('☠ Death Note: หัวใจวาย!','sys');await D(850);break;
    case 'goku_dodge':if(el){const gh=el.cloneNode(true);gh.classList.add('afterimage');gh.style.transition='none';G.layer.appendChild(gh);setTimeout(()=>gh.remove(),800);
      line('speed',e.from,e.to,500);placeEl(el,e.to,true);pop(el);}
@@ -1095,7 +1095,7 @@ const chars=shuffle(Object.keys(CH).filter(k=>CH[k].base!=='p')).slice(0,5); let
  $('#modalBox').querySelectorAll('.promo-opt').forEach(b=>b.onclick=()=>{closeModal();res(b.dataset.ch?{promoCh:b.dataset.ch}:{promo:b.dataset.t});});
 });}
 function openGuide(){
- let h='<h2>📖 คู่มือตัวละคร</h2><table class="gt"><tr><th>กินหมาก</th><th>เกจที่ได้</th></tr>'+['q','r','b','n','p'].map(t=>`<tr><td>${TNAME[t]}</td><td>+${GAIN[t]}</td></tr>`).join('')+'</table><p class="muted">เกจเต็ม 100 = ใช้ ULT ได้ 1 ครั้ง (ใช้แล้วเกจหมด) • สกิลทุกตัวทำร้าย King ไม่ได้ • ตัวละครแทนได้เฉพาะหมากที่เดินแบบเดียวกัน</p><div class="guide">';
+ let h='<h2>📖 คู่มือตัวละคร</h2><table class="gt"><tr><th>กินหมาก</th><th>เกจที่ได้</th></tr>'+['q','r','b','n','p','k'].map(t=>`<tr><td>${TNAME[t]}</td><td>+${GAIN[t]}</td></tr>`).join('')+'</table><p class="muted">เกจเต็ม 100 = ใช้ ULT ได้ 1 ครั้ง (ใช้แล้วเกจหมด) • สกิลทุกตัวทำร้าย King ไม่ได้ • ตัวละครแทนได้เฉพาะหมากที่เดินแบบเดียวกัน</p><div class="guide">';
  for(const[k,C]of Object.entries(CH))h+=`<div class="g-item" style="--c:${C.color}"><div class="g-por">${portrait(k,false)}${portrait(k,true)}</div><div><h3>${C.name}</h3><p>🚶 ${C.move}</p><p>⚡ <b>${C.ultName}:</b> ${C.ult}</p><p>🔁 <b>Passive:</b> ${C.passive}</p></div></div>`;
  openModal(h+'</div>',true);
 }
@@ -1209,12 +1209,12 @@ Object.assign(CH,{
  aizen:{name:'Sosuke Aizen',base:'b',color:'#a855f7',ultName:'Kyoka Suigetsu',move:'เดินแบบ Bishop',ultShort:'บิดเบือนการเดินของศัตรูถาวร',
   ult:'เลือกหมากศัตรู 1 ตัว ปลายทางของมันจะถูกสะท้อนตลอดเกมจนกว่า Aizen จะถูกกำจัด (สั่งเฉียงซ้ายบน → ลงเฉียงซ้ายล่าง) หมากที่ถูกบิดเบือนรุก King ไม่ได้',
   passive:'Complete Hypnosis: ภายใน 3 เทิร์นหลังเปิด ULT ถ้า Aizen ถูกกิน จะปรากฏด้านหลังผู้กินแล้วกำจัดผู้กินด้วย Kurohitsugi (ถ้าช่องด้านหลังไม่ว่าง จะตายตามปกติ)'},
- griffith:{name:'Griffith',base:'n',color:'#f43f5e',ultName:'The Eclipse',move:'เดินแบบ Knight',ultShort:'สังเวยหมากเรา → Femto • ประทับตราได้ทุกเมื่อ',
-  ult:'สังเวยหมากเรา 1 ตัว (Knight/Bishop/Rook/Queen) กลายเป็น Femto ถาวร: Knight+Knight = วงกลมระยะ 2 (16 ช่อง), Knight+Bishop, Knight+Rook, Knight+Queen • ไม่เสียตาเดิน • 1 ครั้ง',
-  passive:'Brand of Sacrifice: ประทับตราหมากศัตรู 1 ตัว (ไม่ใช้เกจ ไม่เสียตาเดิน 1 ครั้ง/เกม) ตายภายใน 3 เทิร์น = เกจ +50 • รอดครบ = เกจ +30'},
+ griffith:{name:'Griffith',base:'n',color:'#f43f5e',ultName:'The Eclipse',move:'เดินแบบ Knight',ultShort:'สังเวยหมากเรา → Femto • Eclipse และ Brand ใช้ตาเดิน',
+  ult:'สังเวยหมากเรา 1 ตัว (Knight/Bishop/Rook/Queen) กลายเป็น Femto ถาวร: Knight+Knight = วงกลมระยะ 2 (16 ช่อง), Knight+Bishop, Knight+Rook, Knight+Queen • ใช้เกจเต็มและเสียตาเดิน • 1 ครั้ง',
+  passive:'Brand of Sacrifice: ประทับตราหมากศัตรู 1 ตัว (ไม่ใช้เกจ เสียตาเดิน ใช้ได้ 1 ครั้ง/เกม) ถ้าเป้าหมายถูกกำจัดภายใน 3 เทิร์น ได้เกจ +50 • ถ้ารอดครบ 3 เทิร์น ได้เกจ +30'},
  makima:{name:'Makima',base:'p',color:'#ef4444',ultName:'Control Devil',move:'เดินแบบ Pawn',ultShort:'ควบคุมหมากศัตรูด้านหน้า 2 รอบ',
   ult:'เลือกหมากศัตรูในแนวหน้าหรือทแยงหน้า (ข้ามหมากเราได้ 1 ตัว) หมากนั้นเป็นของเรา 2 รอบ สั่งเดิน/กินได้ปกติ แล้วกลับฝ่ายเดิม (ยกเว้น King, Pawn ที่ถูกควบคุมเลื่อนขั้นไม่ได้)',
-  passive:'Contract: ระหว่างควบคุม Makima ถูกกินหรือถูกสกิลเล็งไม่ได้'},
+  passive:'Contract: ระหว่างควบคุม Makima ถูกกินหรือถูกสกิลเล็งไม่ได้ • หมากที่ Makima ควบคุมเมื่อกำจัดศัตรู ได้เกจเพิ่ม +10 (โบนัสนี้ไม่ถูกคูณด้วย Geass ×2)'},
  arima:{name:'Kishou Arima',base:'b',color:'#60a5fa',ultName:'Narukami',move:'เดินแบบ Bishop (ฟันรัว)',ultShort:'ลูกสายฟ้าแนว Rook + สตันแถวหลัง',
   ult:'สวม White Trench Coat ยิงลูกสายฟ้าแนวตรง 4 ทิศ กำจัดหมากศัตรูตัวแรกที่โดน (ยกเว้น King) โดย Arima อยู่กับที่',
   passive:'Lightning Paralysis: หมากศัตรูด้านหลังเป้าหมายในแนวเดียวกันติด Stun 3 เทิร์น'},
@@ -1347,8 +1347,8 @@ function drawOverlay(){OV.innerHTML='';}
 <script>
 /* ===== Okabe ===== */
 CH.okabe={name:'Rintaro Okabe',base:'p',color:'#f59e0b',ultName:'Reading Steiner: Time Leap',
- move:'เดินแบบ Knight',ultShort:'ย้อนกระดาน 2 เทิร์น สูงสุด 3 ครั้ง',
- ult:'ย้อนกระดานไปต้นตาที่แล้วของคุณ แล้วเดินใหม่ได้ทันที • ครั้งแรกใช้เกจ อีก 2 ครั้งฟรี (รวม 3 ครั้ง/เกม) • ย้อนต่อเนื่องได้',
+ move:'เดินแบบ Knight',ultShort:'ย้อนกระดาน 2 เทิร์น สูงสุด 3 ครั้ง • ทุกครั้ง +10 เกจ',
+ ult:'ย้อนกระดานไปต้นตาที่แล้วของคุณ แล้วเดินใหม่ได้ทันที • ครั้งแรกใช้เกจ อีก 2 ครั้งฟรี (รวม 3 ครั้ง/เกม) • ทุกครั้งที่ย้อนเวลาได้เกจ +10 • ถ้าคู่แข่งเดินซ้ำไปยังช่องเดิมจากเส้นเวลาที่ถูกย้อน จะเสียเกจ 10',
  passive:'Reading Steiner: ความทรงจำข้ามเส้นเวลา — เกจของทั้งสองฝ่ายไม่ย้อนตามกระดาน'};
 X3P.okabe=u=>(u?'<circle cx="50" cy="54" r="48" fill="#7c2d12" opacity=".5"/><circle cx="50" cy="54" r="44" fill="none" stroke="#ffb703" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M50 54 L50 16 M50 54 L72 66" stroke="#ffb703" stroke-width="1.6" opacity=".7"/>':'')
  +'<path d="M14 100 Q16 80 50 78 Q84 80 86 100Z" fill="#f8fafc"/><path d="M42 79 L50 92 L58 79Z" fill="#9f1239"/>'
@@ -1385,8 +1385,8 @@ function x3Femto(s,i,p){const res=[],B=s.board,r=i>>3,c=i&7,blk=j=>wallAt(s,j)||
  return res;}
 function x3Tail(s,m,emit){s.ep=-1;s.last={from:m.from,to:m.to};s.lastMovedId=null;s.ply++;s.turn=other(s.turn);endOfTurn(s,emit);}
 
-const x3New=newState;newState=function(){const s=x3New();s.traps=[];s.hist=[];s.leaps={w:0,b:0};return s;};
-const x3Clone=clone;clone=function(s){const c=x3Clone(s);c.traps=(s.traps||[]).map(t=>({...t}));c.hist=s.hist?s.hist.slice():[];c.leaps={...(s.leaps||{w:0,b:0})};return c;};
+const x3New=newState;newState=function(){const s=x3New();s.traps=[];s.hist=[];s.leaps={w:0,b:0};s.lastMove=null;s.steiner=null;return s;};
+const x3Clone=clone;clone=function(s){const c=x3Clone(s);c.traps=(s.traps||[]).map(t=>({...t}));c.hist=s.hist?s.hist.slice():[];c.leaps={...(s.leaps||{w:0,b:0})};c.lastMove=s.lastMove?{...s.lastMove}:null;c.steiner=s.steiner?{...s.steiner}:null;return c;};
 
 const x3Award=award;
 award=function(s,by,v,ctx,emit){ctx=ctx||{};emit=emit||(()=>{});const cp=ctx.cap;
@@ -1437,8 +1437,8 @@ genUlts=function(s,color){
  for(let i=0;i<64;i++){const p=B[i];if(!p||p.c!==color||!p.ch||p.mk||p.sealed||frozen(s,p))continue;const r=i>>3,c=i&7;
   if(p.ch==='okabe'){const h=s.hist,n=(s.leaps||{})[color]||0;if(n<3&&(n>0||full)&&h&&h.length>=2&&h[h.length-2].turn===color)out.push({k:'u',ch:'okabe',from:i,to:i,free:1});continue;}
   if(p.ch==='griffith'){
-   if(!p.branded)for(let j=0;j<64;j++){const q=B[j];if(en(q)&&!q.brand&&!barred(s,j,color))out.push({k:'u',ch:'griffith',brand:1,from:i,to:j,free:1});}
-   if(full&&!p.femto)for(let j=0;j<64;j++){const q=B[j];if(q&&q.c===color&&j!==i&&'nbr'.includes(q.t)&&!q.mk)out.push({k:'u',ch:'griffith',from:i,to:j,free:1});}
+   if(!p.branded)for(let j=0;j<64;j++){const q=B[j];if(en(q)&&!q.brand&&!barred(s,j,color))out.push({k:'u',ch:'griffith',brand:1,from:i,to:j});}
+   if(full&&!p.femto)for(let j=0;j<64;j++){const q=B[j];if(q&&q.c===color&&j!==i&&'nbr'.includes(q.t)&&!q.mk)out.push({k:'u',ch:'griffith',from:i,to:j});}
    continue;}
   if(!full)continue;
   switch(p.ch){
@@ -1461,12 +1461,12 @@ genUlts=function(s,color){
 
 function x3Leap(s,m,emit){
  const me=s.turn,p=s.board[m.from],h=s.hist,snap=h[h.length-2],g={...s.gauge},n=s.leaps[me];
- const mem=(s.lastMovedId!=null&&s.last)?{id:s.lastMovedId,to:s.last.to}:null;
+ const mem=s.lastMove&&s.lastMove.by===other(me)?{by:s.lastMove.by,to:s.lastMove.to}:null;
  emit({t:'ult',id:p.id,ch:'okabe',at:m.from,color:me});
  const r=clone(snap);
- for(const k of['board','ply','ep','notes','control','walls','barriers','last','lastMovedId','traps'])s[k]=r[k];
- s.hist=h.slice(0,h.length-2);s.turn=me;s.kingCaptured=null;s.gauge=g;if(n===0)s.gauge[me]=0;s.leaps[me]=n+1;s.prev1=null;s.prev2=null;
- s.steiner=mem?{by:me,id:mem.id,to:mem.to}:null;
+ for(const k of['board','ply','ep','notes','control','walls','barriers','last','lastMovedId','lastMove','traps'])s[k]=r[k];
+ s.hist=h.slice(0,h.length-2);s.turn=me;s.kingCaptured=null;s.gauge=g;if(n===0)s.gauge[me]=0;s.gauge[me]=Math.min(100,s.gauge[me]+10);s.leaps[me]=n+1;s.prev1=null;s.prev2=null;
+ s.steiner=mem;
  emit({t:'x3leap',ply:s.ply,color:me,n:n+1});
 }
 
@@ -1474,13 +1474,13 @@ const X3NEW={simon:1,ayanokoji:1,aizen:1,makima:1,arima:1,kaneki:1};
 const x3AM=applyMove;
 applyMove=function(s,m,ev){
  const emit=ev?e=>ev.push(e):()=>{};const B=s.board,me=s.turn,p=B[m.from];
+ if(ev&&!m.free&&s.hist&&B.some(x=>x&&x.ch==='okabe')){const sn=clone(s);sn.hist=null;sn.prev1=null;sn.prev2=null;s.hist.push(sn);if(s.hist.length>8)s.hist.shift();}
  if(m.k==='u'){
   if(m.ch==='okabe')return x3Leap(s,m,emit);
-  if(m.brand){const q=B[m.to];q.brand={by:me,until:s.ply+6};p.branded=true;emit({t:'brand',id:p.id,target:q.id,at:m.to,from:m.from});return;}
+  if(m.brand){const q=B[m.to];q.brand={by:me,until:s.ply+6};p.branded=true;emit({t:'brand',id:p.id,target:q.id,at:m.to,from:m.from});x3Tail(s,m,emit);return;}
   if(m.ch==='griffith'){const q=B[m.to];s.gauge[me]=Math.max(0,s.gauge[me]-100);B[m.to]=null;p.femto=q.t;p.ult=true;p.ultUntil=0;
-   emit({t:'ult',id:p.id,ch:'griffith',at:m.from,color:me});emit({t:'eclipse',id:p.id,victim:q.id,at:m.to,from:m.from});return;}
+   emit({t:'ult',id:p.id,ch:'griffith',at:m.from,color:me});emit({t:'eclipse',id:p.id,victim:q.id,at:m.to,from:m.from});x3Tail(s,m,emit);return;}
  }
- if(ev&&!m.free&&s.hist&&B.some(x=>x&&x.ch==='okabe')){const sn=clone(s);sn.hist=null;sn.prev1=null;sn.prev2=null;s.hist.push(sn);if(s.hist.length>8)s.hist.shift();}
  if(m.k==='u'&&X3NEW[m.ch]){
   s.gauge[me]=Math.max(0,s.gauge[me]-100);emit({t:'ult',id:p.id,ch:p.ch,at:m.from,color:me});
   const dr=Math.sign((m.to>>3)-(m.from>>3)),dc=Math.sign((m.to&7)-(m.from&7));
@@ -1650,7 +1650,7 @@ const X3FX={
   capturedAdd(snap,e.killer);killEl(k,e.killer,'die-kuro',620);ftext(e.from,'KUROHITSUGI','#a855f7');refreshLook(e.id);
   logLine('⚰ Complete Hypnosis! Aizen ปรากฏด้านหลังแล้วใช้ Kurohitsugi','sys');await D(500);},
  kyoka:async e=>{line('x3dash',e.from,e.at,700);fxAt('x3shatter',e.at,700);ftext(e.at,'KYOKA SUIGETSU','#a855f7');sfx('warp');refreshLook(e.target);logLine('🦋 Kyoka Suigetsu: เป้าหมายถูกสะกดจิต','sys');await D(600);},
- brand:async e=>{line('redline',e.from,e.at,700);fxAt('x3stamp',e.at,900,X3_BRAND);sfx('hit');ftext(e.at,'BRAND','#dc2626');refreshLook(e.target);logLine('🩸 Brand of Sacrifice: ประทับตรา 3 เทิร์น','sys');await D(650);},
+ brand:async e=>{line('redline',e.from,e.at,700);fxAt('x3stamp',e.at,900,X3_BRAND);sfx('hit');ftext(e.at,'BRAND','#dc2626');refreshLook(e.target);logLine('🩸 Brand of Sacrifice: เสียตาเดิน • ประทับตรา 3 เทิร์น','sys');await D(650);},
  eclipse:async e=>{spawn('x3dark',{},1900);spawn('x3eclipse',{},1900,'<div></div>');sfx('lose');await D(500);
   line('redline',e.at,e.from,700);fxAt('x3stamp',e.at,900,X3_BRAND);killEl(G.pieceEls.get(e.victim),e.victim,'die-x3sac',820);await D(700);
   refreshLook(e.id);pillarAt(e.from,'#dc2626');ftext(e.from,'FEMTO','#f43f5e');logLine('🌑 The Eclipse: Griffith กลายเป็น Femto','sys');await D(500);},
@@ -2338,9 +2338,9 @@ const HANDS='<div class="x6hd"><svg viewBox="0 0 100 70" overflow="visible"><g s
 CH.lelouch={name:'Lelouch vi Britannia',base:'k',color:'#a21caf',ultName:'Absolute Obedience: Geass',move:'เดินแบบ King',ultShort:'Geass ถาวร: เพื่อนหน้าตาย → พุ่งกำจัดผู้กิน',
  ult:'เปิด Geass ถาวรทั้งเกม (ไม่เสียตาเดิน) เมื่อหมากเราที่อยู่หน้า Lelouch ถูกกิน Lelouch จะพุ่งไปกำจัดผู้กิน (ถ้าช่องนั้นปลอดภัยจะย้ายไปยืนแทน)',
  passive:'Geass Command: หมากเราที่อยู่ใน 3×3 รอบ Lelouch สั่งย้ายไปช่องว่างใกล้ ๆ (ไม่เกิน 2 ช่อง) ได้ 1 ครั้ง/เกม • เกจของทีมที่มี Lelouch เหลือ 80 (เริ่มที่ 20 และได้ 20 คืนหลังใช้ ULT) • เป็น King จึงถูกสกิลทำร้ายไม่ได้'};
-CH.light.ult='เปิดสมุด Death Note เขียนชื่อหมากศัตรู 1 ตัว (มีอนิเมชั่นเปิด-เขียน-ปิดสมุด) ตายใน 3 เทิร์น (ยกเว้น King)';
+CH.light.ult='เปิดสมุด Death Note เขียนชื่อหมากศัตรู 1 ตัว (มีอนิเมชั่นเปิด-เขียน-ปิดสมุด) ตายใน 5 เทิร์น (ยกเว้น King)';
 CH.goku.ultShort='แปลงร่างสะสม SSJ→SS4→Blue→UI + ยิงคาเมฮาเมฮา';
-CH.goku.ult='ใช้ ULT ได้หลายรอบ (ต้องเก็บเกจใหม่) ร่าง: SSJ → SS4 → SSJ Blue → Ultra Instinct แล้วยิงคาเมฮาเมฮาทะลุ 2 ตัว';
+CH.goku.ult='ใช้ ULT ได้หลายรอบ (ต้องเก็บเกจใหม่) ร่าง: SSJ → SS4 → SSJ Blue → Ultra Instinct แล้วยิงคาเมฮาเมฮาทะลุได้สูงสุด 2 ตัว แม้มีศัตรูในแนวเพียง 1 ตัว';
 CH.goku.passive='ร่างปกติหลบได้ 1 • SSJ 1 • SS4 2 • Blue 3 • UI 4 ครั้ง (รีเซ็ตทุกครั้งที่เปลี่ยนร่าง) • หลบครั้งสุดท้ายในร่าง Blue/UI = กำจัดผู้โจมตี';
 CH.makima.ult+=' (มือ Puppeteer ค้างบนหมากตลอดการควบคุม)';
 CH.arima.passive+=' • ชุดโค้ทขาวอยู่ถาวรหลังใช้ ULT';
@@ -2413,9 +2413,9 @@ const _rd=render;render=function(){_rd();const s=G.s;if(!s)return;
 /* ---------- FX ---------- */
 X3FX.note=async e=>{const f=findPiece(e.target),name=f?nm(f.p):'???';
  spawn('redeyes',{},1100,'<i></i><i></i>');sfx('ult');
- spawn('x6bk',{},4700,`<div class="x6book"><div class="x6pg l"></div><div class="x6pg r"><div class="x6ln">NAME :</div><div class="x6wr">${esc(name)}</div><div class="x6pen">✒️</div><div class="x6dt">☠ 3 TURNS</div></div><div class="x6cov"><div>DEATH<br>NOTE</div></div></div>`);
+ spawn('x6bk',{},4700,`<div class="x6book"><div class="x6pg l"></div><div class="x6pg r"><div class="x6ln">NAME :</div><div class="x6wr">${esc(name)}</div><div class="x6pen">✒️</div><div class="x6dt">☠ 5 TURNS</div></div><div class="x6cov"><div>DEATH<br>NOTE</div></div></div>`);
  await D(1900);sfx('hit');await D(1500);sfx('hit');await D(1100);
- fxAt('xmark',e.at,520,'✖');refreshLook(e.target);logLine(`📓 เขียนชื่อ "${name}" ลง Death Note — ตายใน 3 เทิร์น`,'sys');await D(500);};
+ fxAt('xmark',e.at,520,'✖');refreshLook(e.target);logLine(`📓 เขียนชื่อ "${name}" ลง Death Note — ตายใน 5 เทิร์น`,'sys');await D(500);};
 X3FX.control=async e=>{spawn('x5vg',{},1300);spawn('redeyes',{},1100,'<i></i><i></i>');
  X('x6fg',50,0,1700,FING);sfx('ult');await D(650);for(let k=0;k<3;k++){X('x5rg',50,32,700,'',{'--c':'#ef4444'});sh(1);await D(280);}
  ftext(e.id!=null&&findPiece(e.id)?findPiece(e.id).i:27,'เดินตามที่ฉันสั่ง','#ef4444');
@@ -2570,7 +2570,7 @@ const _pt=portrait;portrait=function(ch,u){if(ch==='goku'&&(typeof u==='number'&
 const _ul=updateLook;updateLook=function(el,p,i){const g=p.ch==='goku'&&p.form?p.form:0,d=p.dbl?1:0,k=g+'|'+d;if(el._k7!==k){el._k7=k;el._key=null;}
  _ul(el,p,i);
  if(g){const t=el.querySelector('.token');if(t&&t.dataset.f!=g){t.innerHTML=portrait('goku',g);t.dataset.f=g;t.style.setProperty('--aura',GKC[g].a);}}
- if(d&&!el.querySelector('.x7dbl'))el.insertAdjacentHTML('beforeend','<div class="x7dbl">×2</div>');};
+ const badge=el.querySelector('.x7dbl');if(d&&!badge)el.insertAdjacentHTML('beforeend','<div class="x7dbl">×2</div>');else if(!d&&badge)badge.remove();};
 
 /* ---------- Goku: คาเมฮาเมฮา ---------- */
 const sc=(k)=>{let t='',b='';for(let i=0;i<=40;i++){const x=i*2.5,h=(15-4*x/100+1.4*Math.sin(i*.9))*k;t+=`${x},${(20-h).toFixed(1)} `;b=`${x},${(20+h).toFixed(1)} `+b;}return t+b;};
@@ -2595,23 +2595,23 @@ const _gn=gain;gain=function(s,c,p){const b=s.gauge[c];_gn(s,c,p);if(hasL(s,c)){
 const _sg=startGame;startGame=function(){const r=_sg();const s=G.s;if(s){for(const c of['w','b'])if(hasL(s,c))s.gauge[c]=0;render();}return r;};
 const _rb=renderBars;renderBars=function(){_rb();const s=G.s;if(!s)return;[['#barTop',other(G.human)],['#barBottom',G.human]].forEach(([q,c])=>{if(hasL(s,c)){const sp=$(q+' .pb-sub span');if(sp)sp.textContent='⚡ เกจ '+Math.round(s.gauge[c]*.8)+'/80';}});};
 const _gu=genUlts;genUlts=function(s,color){const out=_gu(s,color).filter(a=>!(a.ch==='lelouch'&&!a.cmd)),B=s.board;
- if(s.gauge[color]>=100)for(let i=0;i<64;i++){const p=B[i];if(p&&p.c===color&&p.ch==='lelouch'&&!p.sealed&&!frozen(s,p))for(let j=0;j<64;j++){const q=B[j];if(q&&q.c===color&&q.t!=='k'&&!q.dbl)out.push({k:'u',ch:'lelouch',from:i,to:j,buff:1,free:1});}}
+ if(s.gauge[color]>=50)for(let i=0;i<64;i++){const p=B[i];if(p&&p.c===color&&p.ch==='lelouch'&&!p.sealed&&!frozen(s,p))for(let j=0;j<64;j++){const q=B[j];if(q&&q.c===color&&q.t!=='k'&&!q.dbl)out.push({k:'u',ch:'lelouch',from:i,to:j,buff:1});}}
  return out;};
 const _am=applyMove;applyMove=function(s,m,ev){const me=s.turn,B=s.board,p=B[m.from],g0=s.gauge[me];
- const wasCap=m.k==='m'&&p&&p.dbl&&(B[m.to]||m.ep),tgt=(m.k==='u'&&m.ch==='lelouch'&&!m.cmd&&m.buff)?B[m.to]:null;
+ const tgt=(m.k==='u'&&m.ch==='lelouch'&&!m.cmd&&m.buff)?B[m.to]:null;
  const r=_am(s,m,ev);
- if(m.k==='u'&&m.ch==='lelouch'&&!m.cmd)s.gauge[me]=Math.max(0,g0-100);
- if(tgt){tgt.dbl=true;if(ev)ev.push({t:'lel_buff',id:p.id,tid:tgt.id,from:m.from,at:m.to});}
- if(wasCap){const d=s.gauge[me]-g0;if(d>0)s.gauge[me]=Math.min(100,g0+2*d);p.dbl=false;if(ev)ev.push({t:'lel_x2',id:p.id,at:m.to});}
+ if(m.k==='u'&&m.ch==='lelouch'&&!m.cmd)s.gauge[me]=Math.max(0,g0-50);
+ if(tgt){tgt.dbl=true;tgt.dblUntil=s.ply+2;if(ev)ev.push({t:'lel_buff',id:p.id,tid:tgt.id,from:m.from,at:m.to});}
+ if(m.k==='u'&&m.ch==='lelouch'&&!m.cmd)x3Tail(s,m,ev?e=>ev.push(e):()=>{});
  return r;};
 const _su=startUlt;startUlt=function(i){const s=G.s,p=s&&s.board[i];if(!p||p.ch!=='lelouch')return _su(i);if(G.busy||G.over)return;
  const acts=legalActions(s,G.human).filter(a=>a.k==='u'&&a.from===i&&a.ch==='lelouch'),ult=acts.filter(a=>a.buff),cmds=acts.filter(a=>a.cmd);if(!acts.length)return;
  const run=(list,msg)=>{G.sel=-1;G.ultMode={from:i,ch:'lelouch',acts:list};render();setStatus(msg+'<br><span class="muted">คลิกขวา / Esc เพื่อยกเลิก</span>');};
- openModal('<h2>👑 Lelouch</h2><div class="row">'+(ult.length?'<button class="btn primary" id="lU">⚡ ULT: Geass + บัพ ×2 เกจ</button>':'')+(cmds.length?'<button class="btn" id="lC">👁 Command (1/เกม)</button>':'')+'</div>',true);
- if(ult.length)$('#lU').onclick=()=>{closeModal();run(ult,'👑 เลือกเพื่อนในทีมที่จะรับบัพ: กินหมาก 1 ตัวแล้วได้เกจ ×2');};
+ openModal('<h2>👑 Lelouch</h2><div class="row">'+(ult.length?'<button class="btn primary" id="lU">⚡ ULT: Geass ×2 (1 เทิร์น)</button>':'')+(cmds.length?'<button class="btn" id="lC">👁 Command (1/เกม)</button>':'')+'</div>',true);
+ if(ult.length)$('#lU').onclick=()=>{closeModal();run(ult,'👑 เลือกเพื่อนรับ Geass: ในเทิร์นถัดไปฆ่าได้ 1 ตัวเพื่อรับเกจ ×2');};
  if(cmds.length)$('#lC').onclick=()=>{closeModal();run(cmds,'👁 เลือกหมากข้างตัว Lelouch แล้วเลือกช่องปลายทาง');};};
-Object.assign(CH.lelouch,{ultShort:'Geass ถาวร + เลือกเพื่อนรับบัพ: กินแล้วเกจ ×2',
- ult:'เปิด Geass ถาวรทั้งเกม (ไม่เสียตาเดิน) และเลือกหมากเพื่อน 1 ตัวให้รับบัพ — กินหมาก 1 ตัวแล้วได้เกจ ×2 • ใช้ซ้ำได้เมื่อเกจเต็ม • เมื่อหมากเราที่อยู่หน้า Lelouch ถูกกิน Lelouch จะพุ่งไปกำจัดผู้กิน',
+Object.assign(CH.lelouch,{ultShort:'ใช้เกจ 40/80 • เสียตาเดิน • Geass 1 เทิร์น: ฆ่าได้ 1 ตัวรับเกจ ×2',
+ ult:'ใช้เกจ 40/80 และเสียตาเดินเพื่อเลือกหมากฝ่ายเรา 1 ตัวรับ Geass — ในเทิร์นถัดไปของฝ่ายเรา หมากนั้นมีโอกาสกำจัดศัตรู 1 ตัวเพื่อรับเกจจากการกิน ×2; ถ้าจบเทิร์นโดยไม่ได้กำจัด บัพจะหมดโดยไม่ได้โบนัส • หลังใช้ Geass หมดแล้ว ต้องสะสมเกจเปิด ULT ใหม่ • เมื่อหมากเราที่อยู่หน้า Lelouch ถูกกิน Lelouch จะพุ่งไปกำจัดผู้กิน',
  passive:'หลอดเกจของทีมที่มี Lelouch เหลือ 80 ตลอดเกม • Geass Command: สั่งหมากใน 3×3 รอบตัวย้ายไปช่องว่างไม่เกิน 2 ช่อง ได้ 1 ครั้ง/เกม • เป็น King จึงถูกสกิลทำร้ายไม่ได้'});
 
 /* ---------- Lelouch: คัตซีน ---------- */
@@ -2635,8 +2635,11 @@ const _ci=cutIn;cutIn=async function(ch){if(ch==='lelouch')return;return _ci(ch)
 /* ---------- FX บัพ ---------- */
 X3FX.lel_buff=async e=>{geass(e.from,14);ln('redline',e.from,e.at,700);sfx('ult');await D(350);geass(e.at,16);const P=ctr(e.at);
  X('x5ray',P.x,P.y,800,'',{'--c':'#fbbf24'});X('x5rg',P.x,P.y,700,'',{'--c':'#fbbf24'});ftext(e.at,'×2 GAUGE','#fbbf24');refreshLook(e.tid);
- logLine('👑 Lelouch บัพเพื่อน: กินแล้วได้เกจ ×2','sys');await D(650);};
+ logLine('👑 Geass: หมากที่เลือกมีถึงเทิร์นถัดไปเพื่อฆ่า 1 ตัวรับเกจ ×2','sys');await D(650);};
 X3FX.lel_x2=async e=>{const P=ctr(e.at);X('x5star',P.x,P.y,700,'',{'--c':'#fbbf24'});ftext(e.at,'GAUGE ×2!','#fbbf24');refreshLook(e.id);sfx('ult');await D(500);};
+X3FX.lel_geass_used=async e=>{refreshLook(e.id);logLine('👑 Geass ใช้แล้ว — บัพ ×2 หมด','sys');await D(250);};
+X3FX.lel_geass_expire=async e=>{refreshLook(e.id);if(e.at>=0)ftext(e.at,'GEASS หมด','#94a3b8');logLine('👑 Geass หมดอายุ — เทิร์นนี้ไม่ได้กำจัดหมาก','sys');await D(350);};
+X3FX.makima_gain=async e=>{ftext(e.at,'+10 เกจ','#ef4444');logLine('🩸 หมากที่ Makima ควบคุมกำจัดศัตรู — โบนัสเกจ +10','sys');await D(350);};
 
 /* ---------- Play wrapper: คัตซีน Lelouch + แปลงร่าง Goku ---------- */
 const _pl=play;play=async function(ev,snap,tok){
@@ -2898,7 +2901,7 @@ const sprk=(x,y,c,n,s,k)=>{for(let i=0;i<n;i++)X('x5sp'+(k?' '+k:''),x,y,800,'',
 /* ---------- ตัวละคร ---------- */
 CH.guts={name:'Guts',base:'n',color:'#b91c1c',ultName:'Berserker Armor: Dragon Slayer',move:'เดินแบบ Knight (กระโดดไปฟัน) ถือดาบ Dragon Slayer',
  ultShort:'ม้าพุ่งฟัน 3×3 • ฟันโดนพวกเดียวกัน = พุ่งต่ออีกรอบ + คลั่ง',
- ult:'สวม Berserker Armor แล้วเดินแบบ Knight 1 ครั้ง ฟันรอบช่องที่ลง 3×3 (หมุนตัวฟัน) กำจัดทุกตัวที่โดน (ยกเว้น King) ถ้าฟันโดนพวกเดียวกัน (ตายด้วย) จะได้พุ่งแบบ Knight เพิ่มอีกรอบ (พื้นแตก ฟัน 3×3 อีกครั้ง) และเข้าสู่ร่างคลั่ง ไฟแดงลุกรอบตัวถาวร',
+ ult:'สวม Berserker Armor แล้วเดินแบบ Knight 1 ครั้ง ฟันรอบช่องที่ลง 3×3 (หมุนตัวฟัน) กำจัดทุกตัวที่โดน (ยกเว้น King) ถ้าฟันโดนพวกเดียวกัน (ตายด้วย) จะได้พุ่งแบบ Knight เพิ่มอีกรอบ (พื้นแตก ฟัน 3×3 อีกครั้ง) และเข้าสู่ร่างคลั่ง ไฟแดงลุกรอบตัวถาวร • ถ้าการฟันรอบที่ 2 โดนหมาก จะติด Stun 2 เทิร์น',
  passive:'ทุกครั้งที่ตัวในทีมถูกกำจัด เกจ +10 • Guts กำจัด Griffith = เกจเต็ม 100 ทันที • Griffith กำจัด Guts = เกจ ULT ของทีม Guts เหลือ 0 • ถ้ามี Guts กับ Griffith ในเกมเดียวกัน ทีม Guts เริ่มเกมด้วยเกจ +20 และมีคัตซีนเปิดเกม'};
 Object.assign(DIE,{guts:'x10cut'});
 Object.assign(UHINT,{guts:'เลือกช่องที่จะกระโดดแบบม้า (ฟัน 3×3 รอบช่องนั้น — ถ้ามีพวกเรา ใน 3×3 ด้วย จะโดนฟันแต่ได้พุ่งต่อ)'});
@@ -2939,10 +2942,10 @@ applyMove=function(s,m,ev){
   for(const[a,b]of KG){const r2=r+a,c2=c+b;if(!inb(r2,c2))continue;const j=r2*8+c2,q=B[j];if(!q||q.t==='k'||x3Imm(s,q))continue;
    if(q.c!==me){B[j]=null;award(s,me,q,{at:j,cap:p,from:cur},emit);hits.push({id:q.id,at:j,f:0});if(q.ch==='griffith')gk=1;}
    else if(friend){B[j]=null;s.gauge[me]=Math.min(100,s.gauge[me]+10);hits.push({id:q.id,at:j,f:1});fr=1;}}
-  emit({t:'guts_slash',id:p.id,at:cur,hits,second});};
+  emit({t:'guts_slash',id:p.id,at:cur,hits,second});return hits;};
  jump(m.to,'jump',1);slash(true,0);
  if(fr){p.rage=true;emit({t:'guts_rage',id:p.id,at:cur});
-  if(m.t2!=null&&(!B[m.t2]||B[m.t2].c!==me)){jump(m.t2,'dash',0);slash(false,1);}}
+  if(m.t2!=null&&(!B[m.t2]||B[m.t2].c!==me)){jump(m.t2,'dash',0);if(slash(false,1).length){x3StunPre(s,p,2);emit({t:'guts_stun',id:p.id,at:cur});}}}
  if(gk){s.gauge[me]=100;emit({t:'gg_kill',killer:'guts',at:cur});}
  x3Tail(s,m,emit);};
 const __rc=resolveCapture;
@@ -3003,6 +3006,7 @@ X3FX.guts_slash=async(e,snap)=>{const P=ctr(e.at),c=e.second?'#ff3b1f':'#e2e8f0'
  X('x10arc',P.x,P.y,650,ARC,{'--c':c,'--r':'200deg'});sh(2.8);sfx('hit');await D(320);
  for(const h of e.hits){const H=ctr(h.at);if(!h.f)capturedAdd(snap,h.id);X('x5sl',H.x,H.y,450,'',{'--c':'#fff','--r':'-35deg'});killEl(G.pieceEls.get(h.id),h.id,'die-x10cut',620);if(h.f)ftext(h.at,'FRIENDLY FIRE','#ef4444');sfx('hit');}
  if(e.hits.length)logLine('⚔ Guts ฟัน 3×3 โดน '+e.hits.length+' ตัว','sys');await D(520);};
+X3FX.guts_stun=async e=>{ftext(e.at,'STUN 2 TURNS','#facc15');sh(2.4);logLine('💫 Guts ติดสตัน 2 เทิร์นจากแรงสะท้อนของการฟันรอบที่ 2','sys');await D(400);};
 X3FX.guts_rage=async e=>{const P=ctr(e.at);refreshLook(e.id);spawn('x5vg',{},1200);X('x5ray',P.x,P.y,800,'',{'--c':'#ef4444'});X('x5rg',P.x,P.y,750,'',{'--c':'#ff3b1f'});sh(2.4);ftext(e.at,'ความคลั่ง!','#ff3b1f');logLine('🔥 Guts เข้าสู่ร่างคลั่ง!','sys');await D(650);};
 X3FX.gg_kill=async e=>{const g=e.killer==='guts',o=document.createElement('div');o.className='x10k '+(g?'g':'f');
  let fx='';for(let k=0;k<20;k++)fx+=`<i class="${g?'x7em':'x10ft'}" style="--l:${R(0,100).toFixed(0)}%;--s:${g?R(3,7).toFixed(0)+'px':R(18,34).toFixed(0)+'px'};--d:${R(2,4).toFixed(1)}s;--dl:${R(0,.8).toFixed(1)}s;--dx:${R(-90,90).toFixed(0)}px;--r:${R(-200,200).toFixed(0)}deg">${g?'':'🪶'}</i>`;
@@ -3421,7 +3425,7 @@ openGuide=function(){
  let selected=SET.avatar.replace('+','');
  if(!CH[selected])selected=keys[0];
  const roster=keys.map(key=>`<button type="button" class="xg-char" data-char="${key}" style="--c:${CH[key].color}" aria-pressed="false"><span class="xg-thumb">${portrait(key,false)}</span><span class="xg-char-name">${esc(CH[key].name)}</span></button>`).join('');
- openModal('<div class="xg-guide"><h2>📖 คู่มือตัวละคร</h2><p class="muted">เลือกตัวละครเพื่อดูท่าเดิน Ultimate และ Passive</p><div class="xg-layout"><div class="xg-roster"><input class="xg-search" type="text" placeholder="ค้นหาตัวละคร..." aria-label="ค้นหาตัวละคร">'+roster+'</div><div class="xg-detail" id="xg-detail"></div></div><p class="xg-guide-foot">เกจเต็ม 100 ใช้ Ultimate ได้ • ตัวละครเดินตามประเภทหมากที่ระบุ</p></div>',true);
+ openModal('<div class="xg-guide"><h2>📖 คู่มือตัวละคร</h2><p class="muted">เลือกตัวละครเพื่อดูท่าเดิน Ultimate และ Passive</p><div class="xg-layout"><div class="xg-roster"><input class="xg-search" type="text" placeholder="ค้นหาตัวละคร..." aria-label="ค้นหาตัวละคร">'+roster+'</div><div class="xg-detail" id="xg-detail"></div></div><p class="xg-guide-foot"><b>เกจพื้นฐานเมื่อกินหมาก:</b> เบี้ย +10 • ม้า +20 • บิชอป +30 • เรือ +30 • ควีน +50 • คิง +0<br>เกจเต็ม 100 ใช้ Ultimate ได้ • ตัวละครเดินตามประเภทหมากที่ระบุ</p></div>',true);
  const rosterBox=$('#modalBox .xg-roster'),detail=$('#xg-detail');
  function showCharacter(key){
   const C=CH[key];
@@ -3517,4 +3521,87 @@ portrait=function(ch,ult){
  #scr-draft .draft-actions .btn{flex:1;min-width:0;min-height:48px;padding:6px 3px;font-size:11px;line-height:1.15;white-space:normal}
 }
 </style>
+<script>
+(function(){
+ const previousApplyMove=applyMove;
+ const previousGain=gain,previousEndOfTurn=endOfTurn;
+ gain=function(s,color,victim){
+  const before=s.gauge[color],result=previousGain(s,color,victim),capturer=s.geassCapturer;
+  if(capturer&&capturer.dbl&&capturer.dblUntil>=s.ply&&capturer.c===color&&victim&&victim.c!==color&&victim.t!=='k'){
+   const gained=s.gauge[color]-before;
+   if(gained>0){
+    s.gauge[color]=Math.min(100,before+2*gained);
+    const at=s.board.findIndex(p=>p&&p.id===capturer.id);
+    if(at>=0&&s.geassEvents)s.geassEvents.push({t:'lel_x2',id:capturer.id,at});
+   }
+   const at=s.board.findIndex(p=>p&&p.id===capturer.id);
+   capturer.dbl=false;delete capturer.dblUntil;
+   if(at>=0&&s.geassEvents)s.geassEvents.push({t:'lel_geass_used',id:capturer.id,at});
+  }
+  if(capturer&&capturer.mk&&capturer.c===color&&victim&&victim.c!==color&&victim.t!=='k'){
+   s.gauge[color]=Math.min(100,s.gauge[color]+10);
+   const at=s.board.findIndex(p=>p&&p.id===capturer.id);
+   if(at>=0&&s.geassEvents)s.geassEvents.push({t:'makima_gain',id:capturer.id,at});
+  }
+  return result;
+ };
+ endOfTurn=function(s,emit){
+  const capturer=s.geassCapturer;s.geassCapturer=null;
+  try{
+   const result=previousEndOfTurn(s,emit);
+   s.board.forEach((p,at)=>{if(p&&p.dbl&&p.dblUntil<s.ply){p.dbl=false;delete p.dblUntil;if(emit)emit({t:'lel_geass_expire',id:p.id,at});}});
+   return result;
+  }finally{s.geassCapturer=capturer;}
+ };
+ applyMove=function(s,m,ev){
+  const mover=s.turn,piece=m.from!=null?s.board[m.from]:null,steiner=s.steiner;
+  const previousCapturer=s.geassCapturer,previousEvents=s.geassEvents;
+  s.geassCapturer=piece;s.geassEvents=ev;
+  let result;
+  try{result=previousApplyMove(s,m,ev);}finally{s.geassCapturer=previousCapturer;s.geassEvents=previousEvents;}
+  if(m.k==='m'&&piece){
+   const to=m.real!=null?m.real:m.to;
+   s.lastMove={by:mover,to};
+   if(steiner&&mover===steiner.by&&to===steiner.to){
+    s.gauge[mover]=Math.max(0,s.gauge[mover]-10);s.steiner=null;
+    if(ev)ev.push({t:'x3steiner',at:to,color:mover});
+   }
+  }
+  return result;
+ };
+ X3FX.x3steiner=async e=>{ftext(e.at,'STEINER -10','#f59e0b');logLine('⏳ เดินซ้ำในเส้นเวลาที่ถูกย้อน — เกจฝ่ายนั้น -10','sys');await D(350);};
+})();
+</script>
+<style>
+.lel-command-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;border:1px solid #f43f5e;background:#160711eF;color:#fff;padding:12px 18px;font:600 16px 'Kanit',sans-serif;border-radius:10px}
+</style>
+<script>
+(function(){
+ const previousCommand=X3FX.lel_cmd;
+ async function playCommandClip(){
+  return new Promise(resolve=>{
+   const board=$('#board'),overlay=document.createElement('div'),video=document.createElement('video');
+   overlay.className='x3clip';
+   video.src='./lelouch-command.mp4';video.playsInline=true;video.preload='auto';video.muted=!SET.sound;video.volume=1;
+   overlay.appendChild(video);
+   const skip=document.createElement('span');skip.textContent='คลิกเพื่อข้าม ⏭';overlay.appendChild(skip);
+   const start=document.createElement('button');start.type='button';start.className='lel-command-play';start.hidden=true;
+   start.textContent=SET.sound?'แตะเพื่อเล่นพร้อมเสียง':'แตะเพื่อเล่น';overlay.appendChild(start);
+   board.appendChild(overlay);
+   let done=false;
+   const finish=()=>{if(done)return;done=true;clearTimeout(timer);video.pause();overlay.remove();resolve();};
+   const timer=setTimeout(finish,60000);
+   video.onended=finish;
+   video.onerror=()=>{console.error('Lelouch Command clip failed to load.');toast('โหลดคลิป Command ไม่สำเร็จ');finish();};
+   skip.onclick=e=>{e.stopPropagation();finish();};
+   start.onclick=async e=>{e.stopPropagation();start.hidden=true;try{await video.play();}catch(err){console.error('Lelouch Command clip playback failed.',err);toast('เล่นคลิปพร้อมเสียงไม่สำเร็จ');start.hidden=false;}};
+   const play=video.play();if(play)play.catch(err=>{
+    if(err&&err.name==='NotAllowedError'){start.hidden=false;return;}
+    console.error('Lelouch Command clip playback failed.',err);toast('เล่นคลิป Command ไม่สำเร็จ');finish();
+   });
+  });
+ }
+ X3FX.lel_cmd=async function(e){await playCommandClip();return previousCommand(e);};
+})();
+</script>
 </html>
