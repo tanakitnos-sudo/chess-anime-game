@@ -585,7 +585,7 @@ function legalActions(s,color,{ults=true}={}){
 }
 function gain(s,color,p){s.gauge[color]=Math.min(100,s.gauge[color]+GAIN[effType(p)]);}
 function promoteIfNeeded(s,sq,p,m,emit){
- if(p.t!=='p')return;const r=sq>>3;
+ if(p.t!=='p'||p.ch)return;const r=sq>>3;
  if((p.c==='w'&&r===0)||(p.c==='b'&&r===7)){
   if(m&&m.promoCh){p.ch=m.promoCh;p.t=CH[m.promoCh].base;}else{p.t=(m&&m.promo)||'q';p.ch=null;}
   p.ult=false;p.used=false;emit({t:'promote',id:p.id,at:sq});
@@ -934,7 +934,7 @@ async function onSquare(i){
  const color=s.turn,p=s.board[i];
  if(G.sel>=0){const a=G.acts.find(x=>x.from===G.sel&&x.to===i);
   if(a){const m={...a},mp=s.board[a.from];
-   if(effType(mp)==='p'&&((i>>3)===0||(i>>3)===7)){
+   if(mp.t==='p'&&!mp.ch&&((i>>3)===0||(i>>3)===7)){
     if(humanControls)m.promo='q';else{G.busy=true;Object.assign(m,await askPromo(color));}
    }
    G.sel=-1;perform(m);return;}
@@ -3425,7 +3425,7 @@ openGuide=function(){
  let selected=SET.avatar.replace('+','');
  if(!CH[selected])selected=keys[0];
  const roster=keys.map(key=>`<button type="button" class="xg-char" data-char="${key}" style="--c:${CH[key].color}" aria-pressed="false"><span class="xg-thumb">${portrait(key,false)}</span><span class="xg-char-name">${esc(CH[key].name)}</span></button>`).join('');
- openModal('<div class="xg-guide"><h2>📖 คู่มือตัวละคร</h2><p class="muted">เลือกตัวละครเพื่อดูท่าเดิน Ultimate และ Passive</p><div class="xg-layout"><div class="xg-roster"><input class="xg-search" type="text" placeholder="ค้นหาตัวละคร..." aria-label="ค้นหาตัวละคร">'+roster+'</div><div class="xg-detail" id="xg-detail"></div></div><p class="xg-guide-foot"><b>เกจพื้นฐานเมื่อกินหมาก:</b> เบี้ย +10 • ม้า +20 • บิชอป +30 • เรือ +30 • ควีน +50 • คิง +0<br>เกจเต็ม 100 ใช้ Ultimate ได้ • ตัวละครเดินตามประเภทหมากที่ระบุ</p></div>',true);
+ openModal('<div class="xg-guide"><h2>📖 คู่มือตัวละคร</h2><p class="muted">เลือกตัวละครเพื่อดูท่าเดิน Ultimate และ Passive</p><div class="xg-layout"><div class="xg-roster"><input class="xg-search" type="text" placeholder="ค้นหาตัวละคร..." aria-label="ค้นหาตัวละคร">'+roster+'</div><div class="xg-detail" id="xg-detail"></div></div><p class="xg-guide-foot"><b>เกจพื้นฐานเมื่อกินหมาก:</b> เบี้ย +10 • ม้า +20 • บิชอป +30 • เรือ +30 • ควีน +50 • คิง +0<br>เกจเต็ม 100 ใช้ Ultimate ได้ • ตัวละครเดินตามประเภทหมากที่ระบุ • หมากตัวละครที่เป็นเบี้ยจะไม่เลื่อนขั้น</p></div>',true);
  const rosterBox=$('#modalBox .xg-roster'),detail=$('#xg-detail');
  function showCharacter(key){
   const C=CH[key];
